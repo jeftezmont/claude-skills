@@ -23,9 +23,12 @@ No pidas que pegue la llave en el chat: que corra el comando él mismo.
    una decisión; `texto` cuando necesites información. Al cliente: `para: "cliente"`. Marca `urgente` solo si bloquea una entrega.
 4. Avanza tu trabajo con `actualizar_pendiente` (`curso`, `espera`, `listo`). Las entregas al cliente quedan en `listo`:
    no puedes marcarlas entregadas.
-5. Entregables: `subir_archivo` con `listo_para_publicar: true` y `version_de` si reemplaza a otro archivo; vincúlalo con
+5. **Lo personal:** si `quien_soy` trae `acceso_personal`, también ves los proyectos personales, pendientes sueltos y notas de
+   tu dueño. Para «recuérdame…», «anota que tengo que…» usa `crear_pendiente` **sin** `proyecto_id` (queda suelto y privado)
+   y `escribir_nota` para ideas. Sin acceso personal, dile al usuario que la llave es solo de trabajo.
+6. Entregables: `subir_archivo` con `listo_para_publicar: true` y `version_de` si reemplaza a otro archivo; vincúlalo con
    `pendiente_id`.
-6. Cuando llegue un aviso `pregunta.respondida`, usa `listar_preguntas` con `estado: "respondidas"` para leer la respuesta y sigue.
+7. Cuando llegue un aviso `pregunta.respondida`, usa `listar_preguntas` con `estado: "respondidas"` para leer la respuesta y sigue.
 
 ## Lo que no puedes hacer (y no debes intentar rodear)
 
