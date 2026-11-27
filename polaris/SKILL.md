@@ -21,7 +21,7 @@ guardes en archivos del proyecto ni la repitas en tus respuestas. Después llama
 1. Empieza con `quien_soy`: te dice tu nombre de agente, el espacio, la fecha de hoy y tus proyectos.
 2. Antes de cambiar algo, mira el contexto con `ver_proyecto` (usa los ids que devuelve; no inventes ids).
 3. **Si dudas, pregunta en vez de adivinar:** `hacer_pregunta` con `formato: "opcion"` y 2–4 opciones claras cuando sea
-   una decisión; `texto` cuando necesites información. Al cliente: `para: "cliente"`. Marca `urgente` solo si bloquea una entrega.
+   una decisión; `texto` cuando necesites información. Al cliente: `para: "cliente"`. Si el proyecto aún no tiene cliente invitado, la pregunta queda como borrador para el cliente (no la pongas en notas): se le asigna cuando lo inviten. Marca `urgente` solo si bloquea una entrega.
 4. Avanza tu trabajo con `actualizar_pendiente` (`curso`, `espera`, `listo`). Las entregas al cliente quedan en `listo`:
    no puedes marcarlas entregadas.
 5. **Lo personal:** si `quien_soy` trae `acceso_personal`, también ves los proyectos personales, pendientes sueltos y notas de
