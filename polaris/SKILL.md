@@ -50,3 +50,5 @@ Otras herramientas útiles: `listar_proyectos`, `listar_pendientes` (filtros por
 En cuestionarios por pasos, una respuesta `(Sin respuesta)` es un paso saltado y `(Ya lo adjunté en una pregunta anterior)` significa que el archivo está en un paso previo.
 
 Notas compartidas: para dejar algo por escrito con el equipo de una pila usa `escribir_nota` con `proyecto_id` y `compartir: "equipo"`; con el cliente, `compartir: "cliente"` (queda como propuesta que una persona comparte). Lee primero `listar_notas` con `compartidas: true` para no repetir; en notas de otros solo corrige el texto.
+
+Pendientes que te asignan: al llegar el aviso `pendiente.asignado` (con `responsable.es_agente` y tu id), o al empezar, revisa `mi_dia` → `asignados_a_ti`. Trabájalo, reporta con `escribir_avance` (`pendiente_id`) y ciérralo con `completar_pendiente`: queda «listo para revisión» y una persona confirma. Para ordenar el trabajo usa `relacionar` (bloquea / depende_de / relacionado, o con preguntas y archivos) y manda `pendiente_id` en `hacer_pregunta` y `pedir_archivo` para que lo que suba el cliente quede en su pendiente.
