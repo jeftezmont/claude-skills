@@ -60,9 +60,9 @@ export async function authRoutes(req: Request, env: Env, path: string): Promise<
   if (path === "/api/auth/passkey/opciones-entrada" && m === "POST") { const { options, cookie } = await opcionesEntrada(env, req); return json({ ok: true, options }, 200, [cookie]); }
   if (path === "/api/auth/passkey/entrar" && m === "POST") {
     const ip = clientIp(req);
-    if (await tooManyAttempts(env, ip, "passkey")) return json({ error: "Demasiados intentos. Intenta de nuevo en unos minutos." }, 429);
+    if (await tooManyAttempts(env, ip, "passkey:" + ip)) return json({ error: "Demasiados intentos. Intenta de nuevo en unos minutos." }, 429);
     const v = await verificarEntrada(env, req, (await body(req)).credential);
-    await recordAttempt(env, ip, "passkey", !!v);
+    await recordAttempt(env, ip, "passkey:" + ip, !!v);
     if (!v) return json({ error: "No se pudo validar la passkey." }, 401);
     return json({ ok: true, redirect: "/" }, 200, [...v.cookies, await startSession(env, req, v.userId, true)]);
   }

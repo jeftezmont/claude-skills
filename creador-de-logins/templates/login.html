@@ -85,6 +85,7 @@ button{font:inherit;cursor:pointer;border:0}
       <button type="button" class="passkey-button" data-passkey-button><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 20c0-3.5 3-6 7-6 1.4 0 2.7.3 3.8.9"/><circle cx="18" cy="15" r="2.5"/><path d="M18 17.5V22M18 20h2"/></svg>Entrar con passkey</button>
       <p class="notice" data-passkey-msg hidden role="alert" style="margin-top:10px"></p>
     </div>
+    <p class="alt" data-acceso-link hidden><span>¿Aún no tienes cuenta?</span><button type="button" data-go="acceso">Pide acceso</button></p>
     <p class="alt" data-signup-link hidden><span>¿Primera vez?</span><button type="button" data-go="registro">Crea tu espacio</button></p>
   </section>
 
@@ -125,6 +126,22 @@ button{font:inherit;cursor:pointer;border:0}
     </form>
   </section>
 
+  <!-- 2d. Pedir acceso (registro cerrado: solo por invitación) -->
+  <section data-step="acceso" hidden>
+    <h1>Pide acceso</h1>
+    <p class="lead">Por ahora entramos por invitación. Cuéntanos quién eres y te escribimos cuando tu espacio esté listo.</p>
+    <form data-form="acceso" novalidate>
+      <p class="notice" data-msg hidden role="alert"></p>
+      <label class="f">Tu nombre <input type="text" name="name" required autocomplete="name"></label>
+      <label class="f">Correo <input type="email" name="email" required autocomplete="email" inputmode="email"></label>
+      <label class="f">Estudio o empresa (opcional) <input type="text" name="company" autocomplete="organization"></label>
+      <label class="f">¿Para qué lo usarías? (opcional) <input type="text" name="note" placeholder="Ej. un estudio de diseño con 4 clientes"></label>
+      <div class="cf-turnstile" data-ts hidden></div>
+      <button class="primary" type="submit">Pedir acceso</button>
+    </form>
+    <p class="alt"><span>¿Ya tienes cuenta?</span><button type="button" data-go="login">Entrar</button></p>
+  </section>
+
   <!-- 3. Registro (opcional: data-signup="1") -->
   <section data-step="registro" hidden>
     <h1>Crea tu espacio</h1>
@@ -159,7 +176,7 @@ button{font:inherit;cursor:pointer;border:0}
 <script>
 (function(){
   var box=document.querySelector('[data-login]'), destino=box.getAttribute('data-destino')||'/';
-  var q=new URLSearchParams(location.search), inv=q.get('invitacion'), rs=q.get('restablecer'), cfg={};
+  var q=new URLSearchParams(location.search), inv=q.get('invitacion'), rs=q.get('restablecer'), rg=q.get('registro'), cfg={};
   function show(step){ box.querySelectorAll('[data-step]').forEach(function(s){ s.hidden=s.getAttribute('data-step')!==step; });
     var f=box.querySelector('[data-step="'+step+'"] input:not([readonly])'); if(f) f.focus(); }
   function msg(form,text,ok){ var m=form.querySelector('[data-msg]'); m.textContent=text||''; m.hidden=!text; m.classList.toggle('ok',!!ok); }
@@ -178,7 +195,8 @@ button{font:inherit;cursor:pointer;border:0}
   handle('login',function(form,d){ return post('/api/auth/login',{email:d.email,password:d.password,remember:!!d.remember,turnstile:tsToken(form)}).then(function(r){
     if(r.twoFactor){ show('2fa'); return; } if(r.ok) return go(r); msg(form,r.error||'No se pudo entrar.'); resetTs(); }); });
   handle('2fa',function(form,d){ return post('/api/auth/2fa',{code:d.code}).then(function(r){ if(r.ok) return go(r); msg(form,r.error||'Código incorrecto.'); if(r._status===401&&/expir/i.test(r.error||'')) setTimeout(function(){ show('login'); },1500); }); });
-  handle('registro',function(form,d){ return post('/api/auth/registro',{name:d.name,workspace:d.workspace,email:d.email,password:d.password,turnstile:tsToken(form)}).then(function(r){ if(r.ok) return go(r); msg(form,r.error||'No se pudo crear la cuenta.'); resetTs(); }); });
+  handle('acceso',function(form,d){ return post('/api/auth/acceso',{name:d.name,email:d.email,company:d.company,note:d.note,turnstile:tsToken(form)}).then(function(r){ resetTs(); if(r.ok){ msg(form,r.message,true); form.querySelector('button[type=submit]').hidden=true; return; } msg(form,r.error||'No se pudo enviar.'); }); });
+  handle('registro',function(form,d){ return post('/api/auth/registro',{name:d.name,workspace:d.workspace,email:d.email,password:d.password,token:rg||'',turnstile:tsToken(form)}).then(function(r){ if(r.ok) return go(r); msg(form,r.error||'No se pudo crear la cuenta.'); resetTs(); }); });
   handle('recuperar',function(form,d){ return post('/api/auth/recuperar',{email:d.email,turnstile:tsToken(form)}).then(function(r){ resetTs(); if(r.ok){ msg(form,r.message,true); return; } msg(form,r.error||'No se pudo mandar el enlace.'); }); });
   handle('restablecer',function(form,d){ return post('/api/auth/restablecer',{token:rs,password:d.password}).then(function(r){ if(r.ok){ if(r.message){ msg(form,r.message,true); setTimeout(function(){ go(r); },1800); return; } return go(r); } msg(form,r.error||'No se pudo guardar.'); }); });
   var pkBox=box.querySelector('[data-passkey-login]');
@@ -190,6 +208,8 @@ button{font:inherit;cursor:pointer;border:0}
     if(cfg.signedIn&&!inv){ return go({}); }
     if(cfg.signup&&box.getAttribute('data-signup')==='1') box.querySelector('[data-signup-link]').hidden=false;
     if(cfg.email) box.querySelectorAll('[data-needs-email]').forEach(function(el){ el.hidden=false; });
+    if(!cfg.signup&&cfg.acceso&&!rg) box.querySelector('[data-acceso-link]').hidden=false;
+    if(!cfg.signup&&!rg&&!inv&&!rs&&location.hash==='#registro') show(cfg.acceso?'acceso':'login');
     if(cfg.passkeys&&window.passkey&&passkey.soportado) pkBox.hidden=false;
     if(cfg.turnstileSitekey){ box.querySelectorAll('[data-ts]').forEach(function(el){ el.hidden=false; el.setAttribute('data-sitekey',cfg.turnstileSitekey); el.setAttribute('data-action',cfg.turnstileAction||'login'); });
       var s=document.createElement('script'); s.src='https://challenges.cloudflare.com/turnstile/v0/api.js'; s.async=true; s.defer=true; document.head.appendChild(s); }
@@ -204,7 +224,12 @@ button{font:inherit;cursor:pointer;border:0}
   } else if(rs){ show('restablecer'); var rf=box.querySelector('[data-form="restablecer"]');
     fetch('/api/auth/restablecer?token='+encodeURIComponent(rs),{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
       if(!d.ok){ msg(rf,d.error||'Este enlace ya no sirve.'); rf.querySelector('button').disabled=true; return; } rf.querySelector('[name=email]').value=d.email; });
-  } else show(location.hash==='#registro'&&box.getAttribute('data-signup')==='1'?'registro':'login');
+  } else if(rg){ show('registro'); var gf=box.querySelector('[data-form="registro"]');
+    fetch('/api/auth/registro?token='+encodeURIComponent(rg),{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+      if(!d.ok){ msg(gf,d.error||'Esta invitación ya no sirve.'); gf.querySelector('button[type=submit]').disabled=true; return; }
+      if(d.email){ var e=gf.querySelector('[name=email]'); e.value=d.email; e.readOnly=true; } if(d.name) gf.querySelector('[name=name]').value=d.name;
+      box.querySelector('[data-step="registro"] .lead').textContent='Te invitaron a Polaris. Crea tu espacio: serás quien lo administra.'; });
+  } else show(location.hash==='#acceso'?'acceso':(location.hash==='#registro'&&box.getAttribute('data-signup')==='1'?'registro':'login'));
 })();
 </script>
 </body>
