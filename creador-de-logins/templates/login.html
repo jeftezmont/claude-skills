@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrar · {{MARCA}}</title>
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<!-- Página de acceso del creador-de-logins (estructura de admin/login.php de isnomCMS):
+     marca, línea, formulario, aviso, «Recordarme 30 días», Turnstile, Entrar, y los pasos de 2FA,
+     registro e invitación en la misma página. Cambia solo las variables de :root para la marca. -->
+<style>
+:root{
+  --bg:#F5F5F7; --surf:#FFFFFF; --ink:#1D1D1F; --ink2:#6E6E73; --line:#E8E8ED; --field:#FAFAFC;
+  --accent:#0066CC; --accent-ink:#FFFFFF; --bad:#B42318; --bad-bg:#FDECEA; --ok:#1B7046; --ok-bg:#E4F2E9;
+  --radius:22px; --shadow:0 1px 2px rgba(0,0,0,.04),0 12px 40px rgba(0,0,0,.08);
+  --font-title:"SF Pro Display",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --font:"SF Pro Text",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--surf:#1C1C1E;--ink:#F5F5F7;--ink2:#A1A1A6;--line:#38383A;--field:#2C2C2E;--accent:#0A84FF;--bad:#FF6961;--bad-bg:#3A1F1D;--ok:#63D68B;--ok-bg:#1D3326;--shadow:none}}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 var(--font);-webkit-font-smoothing:antialiased}
+body{display:grid;place-items:center;min-height:100vh;padding:24px 16px}
+.login-box{width:100%;max-width:400px;background:var(--surf);border-radius:var(--radius);box-shadow:var(--shadow);padding:32px 28px 26px}
+.brand-lockup{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+.brand-lockup .mark{width:40px;height:40px;border-radius:11px;background:var(--ink);display:grid;place-items:center;flex:none}
+.brand-lockup .mark svg{width:22px;height:22px;fill:var(--surf)}
+.brand-lockup b{display:block;font:600 21px/1.1 var(--font-title);letter-spacing:-.01em;color:var(--ink)}
+.brand-lockup small{display:block;font-size:13px;color:var(--ink2);margin-top:2px}
+.rule{height:1px;background:var(--line);margin:22px 0}
+h1{font:600 24px/1.15 var(--font-title);letter-spacing:-.015em;margin:0 0 4px}
+.lead{color:var(--ink2);margin:0 0 18px;font-size:14px}
+form{display:flex;flex-direction:column;gap:14px}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+input[type=email],input[type=password],input[type=text]{font:inherit;font-weight:400;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:12px;padding:11px 13px;outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+input.code{font:600 22px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.3em;text-align:center}
+.remember-field{display:flex;align-items:center;gap:9px;font-size:14px;color:var(--ink2);cursor:pointer}
+.remember-field input{width:18px;height:18px;accent-color:var(--accent)}
+button{font:inherit;cursor:pointer;border:0}
+.primary{background:var(--accent);color:var(--accent-ink);font-weight:600;border-radius:980px;padding:12px 18px;margin-top:4px;transition:filter .15s}
+.primary:hover{filter:brightness(1.08)}
+.primary[disabled]{opacity:.55;cursor:default}
+.secondary-button{background:transparent;color:var(--accent);font-weight:600;padding:8px 4px}
+.notice{margin:0;border-radius:12px;padding:10px 12px;font-size:14px;background:var(--bad-bg);color:var(--bad)}
+.notice.ok{background:var(--ok-bg);color:var(--ok)}
+.alt{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:16px;font-size:14px;color:var(--ink2)}
+.alt button{background:none;color:var(--accent);font-weight:600;padding:0}
+.or{display:flex;align-items:center;gap:10px;margin:16px 0 12px;color:var(--ink2);font-size:13px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.passkey-button{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:980px;padding:11px 18px;font-weight:600}
+.passkey-button:hover{background:var(--field)}
+.passkey-button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.forgot{align-self:flex-end;background:none;color:var(--accent);font-size:13px;font-weight:600;padding:0;margin-top:-4px}
+.foot{margin-top:18px;font-size:12px;color:var(--ink2);text-align:center}
+.foot a{color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+<script src="/passkey-navegador.js"></script>
+</head>
+<body>
+<main class="login-box" data-login data-signup="{{REGISTRO}}" data-destino="{{DESTINO}}">
+  <a href="/" class="brand-lockup" aria-label="{{MARCA}}">
+    <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5 13.9 10.1 21.5 12 13.9 13.9 12 21.5 10.1 13.9 2.5 12 10.1 10.1Z"/></svg></span>
+    <span><b>{{MARCA}}</b><small>{{LEMA}}</small></span>
+  </a>
+  <div class="rule"></div>
+
+  <!-- 1. Entrar -->
+  <section data-step="login">
+    <h1>Entrar</h1>
+    <p class="lead">Usa el correo con el que te registraste.</p>
+    <form data-form="login" novalidate>
+      <p class="notice" data-msg hidden role="alert"></p>
+      <label class="f">Correo <input type="email" name="email" required autocomplete="username" inputmode="email"></label>
+      <label class="f">Contraseña <input type="password" name="password" required autocomplete="current-password"></label>
+      <button type="button" class="forgot" data-go="recuperar" data-needs-email hidden>¿Olvidaste tu contraseña?</button>
+      <label class="remember-field"><input type="checkbox" name="remember" value="1"> <span>Recordarme durante 30 días</span></label>
+      <div class="cf-turnstile" data-ts hidden></div>
+      <button class="primary" type="submit">Entrar</button>
+    </form>
+    <div data-passkey-login hidden>
+      <div class="or" aria-hidden="true">o</div>
+      <button type="button" class="passkey-button" data-passkey-button><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 20c0-3.5 3-6 7-6 1.4 0 2.7.3 3.8.9"/><circle cx="18" cy="15" r="2.5"/><path d="M18 17.5V22M18 20h2"/></svg>Entrar con passkey</button>
+      <p class="notice" data-passkey-msg hidden role="alert" style="margin-top:10px"></p>
+    </div>
+    <p class="alt" data-signup-link hidden><span>¿Primera vez?</span><button type="button" data-go="registro">Crea tu espacio</button></p>
+  </section>
+
+  <!-- 2. Verificación en dos pasos -->
+  <section data-step="2fa" hidden>
+    <h1>Verificación en dos pasos</h1>
+    <p class="lead">Escribe el código de 6 dígitos de tu app de autenticación, o uno de tus códigos de recuperación.</p>
+    <form data-form="2fa" novalidate>
+      <p class="notice" data-msg hidden role="alert"></p>
+      <label class="f">Código <input class="code" type="text" name="code" required autocomplete="one-time-code" inputmode="numeric" maxlength="11"></label>
+      <button class="primary" type="submit">Verificar</button>
+    </form>
+    <p class="alt"><button type="button" data-go="login">Volver</button></p>
+  </section>
+
+  <!-- 2b. Olvidé mi contraseña (requiere correo) -->
+  <section data-step="recuperar" hidden>
+    <h1>Recupera tu acceso</h1>
+    <p class="lead">Escribe tu correo y te mandamos un enlace para elegir una contraseña nueva.</p>
+    <form data-form="recuperar" novalidate>
+      <p class="notice" data-msg hidden role="alert"></p>
+      <label class="f">Correo <input type="email" name="email" required autocomplete="username" inputmode="email"></label>
+      <div class="cf-turnstile" data-ts hidden></div>
+      <button class="primary" type="submit">Mandar enlace</button>
+    </form>
+    <p class="alt"><button type="button" data-go="login">Volver a entrar</button></p>
+  </section>
+
+  <!-- 2c. Elegir contraseña nueva (?restablecer=TOKEN) -->
+  <section data-step="restablecer" hidden>
+    <h1>Elige una contraseña nueva</h1>
+    <p class="lead" data-rs-lead>Al guardarla cerramos tus otras sesiones.</p>
+    <form data-form="restablecer" novalidate>
+      <p class="notice" data-msg hidden role="alert"></p>
+      <label class="f">Correo <input type="email" name="email" readonly autocomplete="username"></label>
+      <label class="f">Contraseña nueva <input type="password" name="password" required autocomplete="new-password" minlength="10"></label>
+      <button class="primary" type="submit">Guardar y entrar</button>
+    </form>
+  </section>
+
+  <!-- 3. Registro (opcional: data-signup="1") -->
+  <section data-step="registro" hidden>
+    <h1>Crea tu espacio</h1>
+    <p class="lead">Serás quien administra. Después invitas a tu equipo y a tus clientes.</p>
+    <form data-form="registro" novalidate>
+      <p class="notice" data-msg hidden role="alert"></p>
+      <label class="f">Tu nombre <input type="text" name="name" required autocomplete="name"></label>
+      <label class="f">Nombre del espacio <input type="text" name="workspace" required placeholder="Estudio Norte" autocomplete="organization"></label>
+      <label class="f">Correo <input type="email" name="email" required autocomplete="username" inputmode="email"></label>
+      <label class="f">Contraseña <input type="password" name="password" required autocomplete="new-password" minlength="10"></label>
+      <div class="cf-turnstile" data-ts hidden></div>
+      <button class="primary" type="submit">Crear y entrar</button>
+    </form>
+    <p class="alt"><span>¿Ya tienes cuenta?</span><button type="button" data-go="login">Entrar</button></p>
+  </section>
+
+  <!-- 4. Aceptar invitación (?invitacion=TOKEN) -->
+  <section data-step="invitacion" hidden>
+    <h1 data-inv-title>Te invitaron</h1>
+    <p class="lead" data-inv-lead></p>
+    <form data-form="invitacion" novalidate>
+      <p class="notice" data-msg hidden role="alert"></p>
+      <label class="f">Correo <input type="email" name="email" readonly autocomplete="username"></label>
+      <label class="f">Tu nombre <input type="text" name="name" required autocomplete="name"></label>
+      <label class="f">Elige una contraseña <input type="password" name="password" required autocomplete="new-password" minlength="10"></label>
+      <button class="primary" type="submit">Aceptar y entrar</button>
+    </form>
+  </section>
+
+  <p class="foot">{{PIE}}</p>
+</main>
+<script>
+(function(){
+  var box=document.querySelector('[data-login]'), destino=box.getAttribute('data-destino')||'/';
+  var q=new URLSearchParams(location.search), inv=q.get('invitacion'), rs=q.get('restablecer'), cfg={};
+  function show(step){ box.querySelectorAll('[data-step]').forEach(function(s){ s.hidden=s.getAttribute('data-step')!==step; });
+    var f=box.querySelector('[data-step="'+step+'"] input:not([readonly])'); if(f) f.focus(); }
+  function msg(form,text,ok){ var m=form.querySelector('[data-msg]'); m.textContent=text||''; m.hidden=!text; m.classList.toggle('ok',!!ok); }
+  function post(url,body){ return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(body)})
+    .then(function(r){ return r.json().catch(function(){return {};}).then(function(d){ d._status=r.status; return d; }); }); }
+  function tsToken(form){ var i=form.querySelector('[name="cf-turnstile-response"]'); return i?i.value:''; }
+  function resetTs(){ if(window.turnstile) box.querySelectorAll('[data-ts]:not([hidden])').forEach(function(el){ try{ turnstile.reset(el); }catch(e){} }); }
+  function go(d){ location.href=(d&&d.redirect)||destino; }
+
+  box.querySelectorAll('[data-go]').forEach(function(b){ b.addEventListener('click',function(){ show(b.getAttribute('data-go')); }); });
+
+  function handle(name,fn){ var form=box.querySelector('[data-form="'+name+'"]');
+    form.addEventListener('submit',function(e){ e.preventDefault(); var btn=form.querySelector('button[type=submit]'); var data=Object.fromEntries(new FormData(form));
+      btn.disabled=true; msg(form,''); fn(form,data).catch(function(){ msg(form,'No hay conexión. Intenta de nuevo.'); }).finally(function(){ btn.disabled=false; }); }); }
+
+  handle('login',function(form,d){ return post('/api/auth/login',{email:d.email,password:d.password,remember:!!d.remember,turnstile:tsToken(form)}).then(function(r){
+    if(r.twoFactor){ show('2fa'); return; } if(r.ok) return go(r); msg(form,r.error||'No se pudo entrar.'); resetTs(); }); });
+  handle('2fa',function(form,d){ return post('/api/auth/2fa',{code:d.code}).then(function(r){ if(r.ok) return go(r); msg(form,r.error||'Código incorrecto.'); if(r._status===401&&/expir/i.test(r.error||'')) setTimeout(function(){ show('login'); },1500); }); });
+  handle('registro',function(form,d){ return post('/api/auth/registro',{name:d.name,workspace:d.workspace,email:d.email,password:d.password,turnstile:tsToken(form)}).then(function(r){ if(r.ok) return go(r); msg(form,r.error||'No se pudo crear la cuenta.'); resetTs(); }); });
+  handle('recuperar',function(form,d){ return post('/api/auth/recuperar',{email:d.email,turnstile:tsToken(form)}).then(function(r){ resetTs(); if(r.ok){ msg(form,r.message,true); return; } msg(form,r.error||'No se pudo mandar el enlace.'); }); });
+  handle('restablecer',function(form,d){ return post('/api/auth/restablecer',{token:rs,password:d.password}).then(function(r){ if(r.ok){ if(r.message){ msg(form,r.message,true); setTimeout(function(){ go(r); },1800); return; } return go(r); } msg(form,r.error||'No se pudo guardar.'); }); });
+  var pkBox=box.querySelector('[data-passkey-login]');
+  if(window.passkey&&passkey.soportado){ pkBox.querySelector('[data-passkey-button]').addEventListener('click',function(){ var b=this, m=pkBox.querySelector('[data-passkey-msg]'); b.disabled=true; m.hidden=true;
+    passkey.entrar().then(function(r){ if(r.ok) return go(r); if(r.error){ m.textContent=r.error; m.hidden=false; } }).catch(function(){ m.textContent='No hay conexión. Intenta de nuevo.'; m.hidden=false; }).finally(function(){ b.disabled=false; }); }); }
+  handle('invitacion',function(form,d){ return post('/api/auth/invitacion',{token:inv,name:d.name,password:d.password}).then(function(r){ if(r.ok) return go(r); msg(form,r.error||'No se pudo aceptar la invitación.'); }); });
+
+  fetch('/api/auth/config',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(c){ cfg=c||{};
+    if(cfg.signedIn&&!inv){ return go({}); }
+    if(cfg.signup&&box.getAttribute('data-signup')==='1') box.querySelector('[data-signup-link]').hidden=false;
+    if(cfg.email) box.querySelectorAll('[data-needs-email]').forEach(function(el){ el.hidden=false; });
+    if(cfg.passkeys&&window.passkey&&passkey.soportado) pkBox.hidden=false;
+    if(cfg.turnstileSitekey){ box.querySelectorAll('[data-ts]').forEach(function(el){ el.hidden=false; el.setAttribute('data-sitekey',cfg.turnstileSitekey); el.setAttribute('data-action',cfg.turnstileAction||'login'); });
+      var s=document.createElement('script'); s.src='https://challenges.cloudflare.com/turnstile/v0/api.js'; s.async=true; s.defer=true; document.head.appendChild(s); }
+  }).catch(function(){});
+
+  if(inv){ show('invitacion'); var form=box.querySelector('[data-form="invitacion"]');
+    fetch('/api/auth/invitacion?token='+encodeURIComponent(inv),{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+      if(!d.ok){ msg(form,d.error||'La invitación ya no es válida.'); form.querySelector('button').disabled=true; return; }
+      box.querySelector('[data-inv-title]').textContent='Únete a '+d.workspace;
+      box.querySelector('[data-inv-lead]').textContent=d.inviter+' te invitó como '+d.roleLabel+'.';
+      form.querySelector('[name=email]').value=d.email; });
+  } else if(rs){ show('restablecer'); var rf=box.querySelector('[data-form="restablecer"]');
+    fetch('/api/auth/restablecer?token='+encodeURIComponent(rs),{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+      if(!d.ok){ msg(rf,d.error||'Este enlace ya no sirve.'); rf.querySelector('button').disabled=true; return; } rf.querySelector('[name=email]').value=d.email; });
+  } else show(location.hash==='#registro'&&box.getAttribute('data-signup')==='1'?'registro':'login');
+})();
+</script>
+</body>
+</html>

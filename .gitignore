@@ -1,0 +1,8 @@
+# Solo se versionan las skills propias; las demás carpetas de ~/.claude/skills se ignoran.
+/*
+!/.gitignore
+!/README.md
+!/creador-de-logins/
+!/creador-de-miniaturas/
+.DS_Store
+node_modules/
