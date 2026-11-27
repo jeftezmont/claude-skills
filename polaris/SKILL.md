@@ -44,3 +44,7 @@ guardes en archivos del proyecto ni la repitas en tus respuestas. Después llama
 
 Dile al usuario en una o dos frases qué hiciste y qué le toca a él (por ejemplo: «Dejé la ficha v3 lista para publicar
 y propuse una pregunta a Elena; revísalas en Polaris»).
+
+Otras herramientas útiles: `listar_proyectos`, `listar_pendientes` (filtros por proyecto, estado o `solo_mios`), `reabrir_pendiente`, `listar_notas`, `leer_archivo` (trae también los comentarios), `actividad_reciente`, `editar_pregunta_guardada` y `borrar_pregunta_guardada`.
+
+En cuestionarios por pasos, una respuesta `(Sin respuesta)` es un paso saltado y `(Ya lo adjunté en una pregunta anterior)` significa que el archivo está en un paso previo.
