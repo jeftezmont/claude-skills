@@ -18,35 +18,23 @@ guardes en archivos del proyecto ni la repitas en tus respuestas. Después llama
 
 ## Cómo trabajar
 
-1. Empieza con `quien_soy`: te dice tu nombre de agente, el espacio, la fecha de hoy y tus proyectos.
-2. Antes de cambiar algo, mira el contexto con `ver_proyecto` (usa los ids que devuelve; no inventes ids).
-3. **Si dudas, pregunta en vez de adivinar:** `hacer_pregunta` con `formato: "opcion"` y 2–4 opciones claras cuando sea
-   una decisión; `texto` cuando necesites información. Al cliente: `para: "cliente"`. Si el proyecto aún no tiene cliente invitado, la pregunta queda como borrador para el cliente (no la pongas en notas): se le asigna cuando lo inviten. Marca `urgente` solo si bloquea una entrega.
-4. Avanza tu trabajo con `actualizar_pendiente` (`curso`, `espera`, `listo`). Las entregas al cliente quedan en `listo`:
-   no puedes marcarlas entregadas.
-5. **Lo personal:** si `quien_soy` trae `acceso_personal`, también ves los proyectos personales, pendientes sueltos y notas de
-   tu dueño. Para «recuérdame…», «anota que tengo que…» usa `crear_pendiente` **sin** `proyecto_id` (queda suelto y privado)
-   y `escribir_nota` para ideas; `borrar_nota` manda una nota a la papelera (solo si el usuario lo pide). Sin acceso personal, dile al usuario que la llave es solo de trabajo.
-6. Entregables: `subir_archivo` con `listo_para_publicar: true` y `version_de` si reemplaza a otro archivo; vincúlalo con
-   `pendiente_id`.
-7. Cuando llegue un aviso `pregunta.respondida`, usa `listar_preguntas` con `estado: "respondidas"` para leer la respuesta y sigue.
-8. Cierra lo que termines con `completar_pendiente`; lo que ya no aplica, `descartar_pendiente` con un `motivo` (se puede
-   reabrir). Para cambiarlo de pila, `mover_pendiente`. `eliminar_pendiente` lo manda a la papelera: úsalo solo si el usuario
-   lo pide (no aplica a entregas, preguntas ni solicitudes al cliente).
-9. Para arrancar un proyecto: `listar_plantillas` y `aplicar_plantilla` con la fecha de inicio.
-10a. Fechas de entrega al cliente: usa `prometida` (AAAA-MM-DD) en `crear_pendiente` o `actualizar_pendiente` (no en el detalle).
-   Queda como propuesta y el usuario la confirma con un clic en el Resumen de la pila; avísale que hay fechas por confirmar.
-   Cuando algo ya se entregó, `actualizar_pendiente` con `entregada` (AAAA-MM-DD): en entregas al cliente también queda propuesta.
-10a. Si necesitas varias respuestas del cliente, no las metas en una sola pregunta de texto: usa `hacer_pregunta` con
-   `formato: "pasos"` y `pasos: [{pregunta, formato, opciones?}]` (de 2 a 30). El cliente responde uno a la vez.
-   Si una pregunta sobra, `eliminar_pendiente` la manda a la papelera.
-10. Antes de redactar una pregunta, revisa `listar_preguntas_guardadas` (con `proyecto_id` trae las sugeridas de su
-    plantilla). Si una pregunta te sirve seguido, `guardar_pregunta`.
-11. Para contexto del cliente (briefs, actas), `ver_documentos_craft`: son extractos de solo lectura con su enlace.
+1. Empieza con `quien_soy`: tu nombre de agente, el espacio, la fecha, tus proyectos y tus `permisos` (alcance, acceso personal, fechas sin confirmación).
+2. Antes de cambiar algo mira el contexto: `ver_proyecto`, `buscar` (texto en pendientes, preguntas, notas y archivos) o `mi_dia`. Usa los ids que devuelven; no inventes ids. `listar_personas` da los ids para `responsable_id` y `para`.
+3. **Si dudas, pregunta en vez de adivinar:** `hacer_pregunta` con `formato: "opcion"` y 2–4 opciones claras para una decisión; `texto` para información. Al cliente: `para: "cliente"` (si la pila aún no tiene cliente invitado, queda como borrador y se le asigna al invitarlo; no la pongas en notas). Para varias respuestas del cliente usa un cuestionario: `formato: "pasos"` con `pasos: [{pregunta, formato, opciones?}]` (2 a 30). Marca `urgente` solo si bloquea una entrega.
+4. Antes de redactar, revisa `listar_preguntas_guardadas` (con `proyecto_id` trae las sugeridas de su plantilla); `guardar_pregunta` si te sirve seguido. Para corregir una pregunta sin respuesta: `editar_pregunta`; si el cliente ya la ve: `descartar_pendiente` y crea otra.
+5. Avanza con `actualizar_pendiente` (`curso`, `espera`, `listo`, `urgente`, `limite_interno`; `""` quita una fecha). Cierra con `completar_pendiente`; lo que ya no aplica, `descartar_pendiente` con `motivo`; `mover_pendiente` para cambiarlo de pila.
+6. **Fechas con el cliente:** `prometida` (entrega prometida) y `entregada` (fecha real), siempre AAAA-MM-DD y nunca en el detalle. Sin el permiso de fechas quedan como propuesta: avisa al usuario que las confirme en el Resumen de la pila, y deja las entregas en `listo`. Con el permiso se aplican directo.
+7. **Lo personal:** con `acceso_personal` también ves los proyectos personales, pendientes sueltos y notas de tu dueño. Para «recuérdame…» usa `crear_pendiente` **sin** `proyecto_id`; para ideas, `escribir_nota`; `editar_nota` cambia texto, color o la fija en su pila.
+8. Entregables: `subir_archivo` con `listo_para_publicar: true` y `version_de` si reemplaza a otro; vincúlalo con `pendiente_id` (del mismo proyecto).
+9. Para arrancar un proyecto: `listar_plantillas` y `aplicar_plantilla` con la fecha de inicio. `actualizar_proyecto` cambia el color de la pila.
+10. Contexto del cliente (briefs, actas): `ver_documentos_craft` (extractos de solo lectura con su enlace).
+11. Eliminar solo si el usuario lo pide: `eliminar_pendiente` (pendientes y preguntas) y `borrar_nota`. Van a la papelera de tu dueño; se deshacen con `listar_papelera` y `restaurar_papelera`.
+12. Tras un aviso `pregunta.respondida`: `listar_preguntas` con `estado: "respondidas"`. Para seguir un cuestionario a medias: `estado: "abiertas"` (trae el avance por paso).
 
 ## Lo que no puedes hacer (y no debes intentar rodear)
 
-- Publicar al cliente, aprobar entregas o crear proyectos.
+- Publicar archivos al cliente, aprobar entregas, crear proyectos o cambiar miembros.
+- Eliminar, descartar o cambiar de pila entregas y solicitudes al cliente; cambiar el texto de lo que el cliente ya ve.
 - Que el cliente vea tus preguntas antes de que una persona las envíe: dile al usuario que las revise en Polaris.
 - Ver proyectos que no te abrieron.
 

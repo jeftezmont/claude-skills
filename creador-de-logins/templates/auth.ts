@@ -114,7 +114,7 @@ export async function tooManyAttempts(env: AuthEnv, ip: string, email: string): 
 }
 export async function recordAttempt(env: AuthEnv, ip: string, email: string, success: boolean): Promise<void> {
   if (success) {
-    await env.DB.prepare("DELETE FROM login_attempts WHERE ip = ? OR email = ?").bind(ip, email).run();
+    await env.DB.prepare("DELETE FROM login_attempts WHERE email = ?").bind(email).run(); // solo los de esta cuenta: entrar a la tuya no limpia intentos contra otra
   } else {
     await env.DB.prepare("INSERT INTO login_attempts (ip, email, success, at) VALUES (?, ?, 0, ?)").bind(ip, email, now()).run();
   }
