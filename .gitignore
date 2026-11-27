@@ -4,5 +4,6 @@
 !/README.md
 !/creador-de-logins/
 !/creador-de-miniaturas/
+!/polaris/
 .DS_Store
 node_modules/

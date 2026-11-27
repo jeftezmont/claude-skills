@@ -1,0 +1,39 @@
+---
+name: polaris
+description: Trabaja en Polaris (polaris.isnom.dev) por su MCP — pendientes, preguntas al cliente, archivos y entregas de un estudio. Úsala cuando el usuario pida revisar o mover pendientes de Polaris, preguntarle algo a un cliente, subir una entrega o un archivo, ver qué respondió un cliente, o cuando lleguen avisos de Polaris (pregunta.respondida, archivo.subido, entrega.cambios).
+---
+
+# Polaris por MCP
+
+Polaris organiza los pendientes de un estudio, su equipo y las entregas a clientes. Tienes un servidor MCP
+(`https://polaris.isnom.dev/mcp`) con herramientas en español. Si no aparecen herramientas de Polaris, pide al
+usuario una llave en **Polaris → avatar → Agentes de IA** y conéctalo:
+
+```bash
+claude mcp add --transport http polaris https://polaris.isnom.dev/mcp --header "Authorization: Bearer <llave>"
+```
+
+No pidas que pegue la llave en el chat: que corra el comando él mismo.
+
+## Cómo trabajar
+
+1. Empieza con `quien_soy`: te dice tu nombre de agente, el espacio, la fecha de hoy y tus proyectos.
+2. Antes de cambiar algo, mira el contexto con `ver_proyecto` (usa los ids que devuelve; no inventes ids).
+3. **Si dudas, pregunta en vez de adivinar:** `hacer_pregunta` con `formato: "opcion"` y 2–4 opciones claras cuando sea
+   una decisión; `texto` cuando necesites información. Al cliente: `para: "cliente"`. Marca `urgente` solo si bloquea una entrega.
+4. Avanza tu trabajo con `actualizar_pendiente` (`curso`, `espera`, `listo`). Las entregas al cliente quedan en `listo`:
+   no puedes marcarlas entregadas.
+5. Entregables: `subir_archivo` con `listo_para_publicar: true` y `version_de` si reemplaza a otro archivo; vincúlalo con
+   `pendiente_id`.
+6. Cuando llegue un aviso `pregunta.respondida`, usa `listar_preguntas` con `estado: "respondidas"` para leer la respuesta y sigue.
+
+## Lo que no puedes hacer (y no debes intentar rodear)
+
+- Publicar al cliente, aprobar entregas o crear proyectos.
+- Que el cliente vea tus preguntas antes de que una persona las envíe: dile al usuario que las revise en Polaris.
+- Ver proyectos que no te abrieron.
+
+## Al terminar
+
+Dile al usuario en una o dos frases qué hiciste y qué le toca a él (por ejemplo: «Dejé la ficha v3 lista para publicar
+y propuse una pregunta a Elena; revísalas en Polaris»).
