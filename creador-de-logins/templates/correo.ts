@@ -50,6 +50,9 @@ export interface Plantilla {
   cifras?: { n: number; label: string; tono?: Tono }[]; // tira de números grandes arriba (tablero mínimo)
   firma?: string;           // texto del pie de marca: «Un producto de Grupo ISNOM»
   firmaUrl?: string;
+  /** Cita al pie (solo la referencia, con enlace), como en la web. Texto fijo o una función que la elige según el correo. */
+  versiculo?: string | ((semilla: string) => string);
+  versionBiblia?: string; // NTV por defecto
 }
 
 const TONO: Record<Tono, string> = { hoy: "#111111", tarde: "#D93025", entrega: "#2F6BFF", ok: "#1E9E5A", neutral: "#B4B4AE" };
@@ -79,6 +82,11 @@ export function plantilla(p: Plantilla): { html: string; text: string } {
   const marca = p.logo
     ? `<img src="${t(p.logo.url)}" width="${p.logo.ancho}" height="${p.logo.alto}" alt="${t(p.marca)}" style="display:block;border:0;height:${p.logo.alto}px;width:${p.logo.ancho}px">`
     : `<span style="font:700 18px/1 ${FONT};color:#111111;letter-spacing:-.02em">${t(p.marca)}</span>`;
+  const semilla = [p.etiqueta, p.titulo, p.preheader, ...p.parrafos, p.cita, ...(p.datos ?? []).map((d) => d.k + d.v), ...(p.secciones ?? []).flatMap((s) => s.items.map((i) => i.texto + (i.meta ?? ""))), p.boton?.url, p.nota, p.pie, p.fecha].filter(Boolean).join("|");
+  const ver = typeof p.versiculo === "function" ? p.versiculo(semilla) : p.versiculo;
+  const vBib = p.versionBiblia ?? "NTV";
+  const verUrl = ver ? `https://www.biblegateway.com/passage/?search=${encodeURIComponent(ver)}&version=${vBib}` : "";
+  const versHtml = ver ? `<tr><td align="center" style="padding:22px 6px 0"><a href="${t(verUrl)}" style="font:600 11px/1 ${MONO};letter-spacing:.14em;text-transform:uppercase;color:#8A8A8E;text-decoration:none">${t(ver)} · ${t(vBib)}</a></td></tr>` : "";
   const firma = p.firma ? (p.firmaUrl ? `<a href="${t(p.firmaUrl)}" style="color:#6E6E73;text-decoration:none">${t(p.firma)}</a>` : t(p.firma)) : "";
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${t(p.titulo)}</title></head>
 <body style="margin:0;padding:0;background:#EFEFEB;-webkit-text-size-adjust:100%">
@@ -98,10 +106,11 @@ export function plantilla(p: Plantilla): { html: string; text: string } {
       <td style="border-top:1px solid #D6D6D0;font-size:0;line-height:0">&nbsp;</td><td width="26" align="center" style="font:13px/1 ${FONT};color:#111111;padding:0 0 0 8px;vertical-align:middle">✦</td>
     </tr></table></td></tr>
     <tr><td style="padding:16px 6px 0;font:12px/1.6 ${FONT};color:#8A8A8E">${p.pie ? t(p.pie) : ""}${firma ? `<br><span style="color:#6E6E73">${t(p.marca)} · ${firma}</span>` : ""}</td></tr>
+    ${versHtml}
   </table>
 </td></tr></table></body></html>`;
   const lineasSec = (p.secciones ?? []).filter((s) => s.items.length).flatMap((s) => ["", `${s.titulo.toUpperCase()} (${s.items.length + (s.mas ?? 0)})`, ...s.items.map((i) => `· ${i.texto}${i.meta ? ` — ${i.meta}` : ""}`), ...(s.mas ? [`· y ${s.mas} más`] : [])]);
   const text = [p.etiqueta ?? "", p.titulo, "", ...p.parrafos, ...(p.cita ? ["", `«${p.cita}»`] : []), ...(p.datos ?? []).map((d) => `${d.k}: ${d.v}`), ...lineasSec,
-    ...(p.boton ? ["", `${p.boton.texto}: ${p.boton.url}`] : []), ...(p.nota ? ["", p.nota] : []), "", "—", ...(p.pie ? [p.pie] : []), ...(p.firma ? [`${p.marca} · ${p.firma}`] : [])].join("\n").replace(/^\n+/, "");
+    ...(p.boton ? ["", `${p.boton.texto}: ${p.boton.url}`] : []), ...(p.nota ? ["", p.nota] : []), "", "—", ...(p.pie ? [p.pie] : []), ...(p.firma ? [`${p.marca} · ${p.firma}`] : []), ...(ver ? ["", `${ver} · ${vBib} — ${verUrl}`] : [])].join("\n").replace(/^\n+/, "");
   return { html, text };
 }
