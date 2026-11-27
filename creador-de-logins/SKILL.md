@@ -16,6 +16,7 @@ al router del proyecto.
 | `templates/login.html` | Página «Entrar» con pasos de 2FA, registro e invitación. Placeholders: `{{MARCA}}`, `{{LEMA}}`, `{{DESTINO}}`, `{{REGISTRO}}` (1/0), `{{PIE}}` |
 | `templates/passkeys.ts` | Passkeys (WebAuthn): opciones y verificación para entrar y registrar, listar, quitar |
 | `templates/passkey-navegador.js` | Lado del navegador, sin librerías: `window.passkey.entrar()` y `.registrar(etiqueta)`. Sírvelo en `/passkey-navegador.js` |
+| `templates/estrellas.js` | Los campos secretos (contraseñas, claves, llaves de API) se ven como ★, nunca en texto ni con puntitos, y llevan un ojito para mostrarlos. Sírvelo junto a la página y basta con cargarlo: arma solo cada `<input type="password">`. Si la página muestra una llave ya creada, enmascárala también con ★ (primeros caracteres + ★★★… + últimos 4). |
 | `templates/correo.ts` | Envío con Resend y plantilla de correo (tablas + estilos en línea, versión texto) |
 | `templates/recuperar.ts` | «¿Olvidaste tu contraseña?»: enlace de 1 h y un uso, cierra sesiones y avisa por correo |
 | `templates/rutas.ts` | Rutas `/api/auth/*` de ejemplo, listas para pegar en un router |
