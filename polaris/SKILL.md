@@ -13,7 +13,8 @@ usuario una llave en **Polaris → avatar → Agentes de IA** y conéctalo:
 claude mcp add --transport http polaris https://polaris.isnom.dev/mcp --header "Authorization: Bearer <llave>"
 ```
 
-No pidas que pegue la llave en el chat: que corra el comando él mismo.
+Pídele al usuario la clave API (empieza con `pol_agente_`) y úsala solo para configurar la conexión: no la
+guardes en archivos del proyecto ni la repitas en tus respuestas. Después llama a `quien_soy` para confirmar el acceso.
 
 ## Cómo trabajar
 
