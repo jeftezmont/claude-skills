@@ -30,6 +30,14 @@ guardes en archivos del proyecto ni la repitas en tus respuestas. Después llama
 6. Entregables: `subir_archivo` con `listo_para_publicar: true` y `version_de` si reemplaza a otro archivo; vincúlalo con
    `pendiente_id`.
 7. Cuando llegue un aviso `pregunta.respondida`, usa `listar_preguntas` con `estado: "respondidas"` para leer la respuesta y sigue.
+8. Cierra lo que termines con `completar_pendiente`; lo que ya no aplica, `descartar_pendiente` con un `motivo` (se puede
+   reabrir). Para cambiarlo de pila, `mover_pendiente`. `eliminar_pendiente` lo manda a la papelera: úsalo solo si el usuario
+   lo pide (no aplica a entregas, preguntas ni solicitudes al cliente).
+9. Para arrancar un proyecto: `listar_plantillas` y `aplicar_plantilla` con la fecha de inicio. Las fechas prometidas al
+   cliente quedan sugeridas en el detalle: avisa al usuario para que las confirme.
+10. Antes de redactar una pregunta, revisa `listar_preguntas_guardadas` (con `proyecto_id` trae las sugeridas de su
+    plantilla). Si una pregunta te sirve seguido, `guardar_pregunta`.
+11. Para contexto del cliente (briefs, actas), `ver_documentos_craft`: son extractos de solo lectura con su enlace.
 
 ## Lo que no puedes hacer (y no debes intentar rodear)
 
