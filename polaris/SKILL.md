@@ -26,7 +26,7 @@ guardes en archivos del proyecto ni la repitas en tus respuestas. Después llama
    no puedes marcarlas entregadas.
 5. **Lo personal:** si `quien_soy` trae `acceso_personal`, también ves los proyectos personales, pendientes sueltos y notas de
    tu dueño. Para «recuérdame…», «anota que tengo que…» usa `crear_pendiente` **sin** `proyecto_id` (queda suelto y privado)
-   y `escribir_nota` para ideas. Sin acceso personal, dile al usuario que la llave es solo de trabajo.
+   y `escribir_nota` para ideas; `borrar_nota` manda una nota a la papelera (solo si el usuario lo pide). Sin acceso personal, dile al usuario que la llave es solo de trabajo.
 6. Entregables: `subir_archivo` con `listo_para_publicar: true` y `version_de` si reemplaza a otro archivo; vincúlalo con
    `pendiente_id`.
 7. Cuando llegue un aviso `pregunta.respondida`, usa `listar_preguntas` con `estado: "respondidas"` para leer la respuesta y sigue.
