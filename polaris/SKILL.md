@@ -48,3 +48,5 @@ y propuse una pregunta a Elena; revísalas en Polaris»).
 Otras herramientas útiles: `listar_proyectos`, `listar_pendientes` (filtros por proyecto, estado o `solo_mios`), `reabrir_pendiente`, `listar_notas`, `leer_archivo` (trae también los comentarios), `actividad_reciente`, `editar_pregunta_guardada` y `borrar_pregunta_guardada`.
 
 En cuestionarios por pasos, una respuesta `(Sin respuesta)` es un paso saltado y `(Ya lo adjunté en una pregunta anterior)` significa que el archivo está en un paso previo.
+
+Notas compartidas: para dejar algo por escrito con el equipo de una pila usa `escribir_nota` con `proyecto_id` y `compartir: "equipo"`; con el cliente, `compartir: "cliente"` (queda como propuesta que una persona comparte). Lee primero `listar_notas` con `compartidas: true` para no repetir; en notas de otros solo corrige el texto.
