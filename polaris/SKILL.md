@@ -37,6 +37,9 @@ guardes en archivos del proyecto ni la repitas en tus respuestas. Después llama
 10a. Fechas de entrega al cliente: usa `prometida` (AAAA-MM-DD) en `crear_pendiente` o `actualizar_pendiente` (no en el detalle).
    Queda como propuesta y el usuario la confirma con un clic en el Resumen de la pila; avísale que hay fechas por confirmar.
    Cuando algo ya se entregó, `actualizar_pendiente` con `entregada` (AAAA-MM-DD): en entregas al cliente también queda propuesta.
+10a. Si necesitas varias respuestas del cliente, no las metas en una sola pregunta de texto: usa `hacer_pregunta` con
+   `formato: "pasos"` y `pasos: [{pregunta, formato, opciones?}]` (de 2 a 30). El cliente responde uno a la vez.
+   Si una pregunta sobra, `eliminar_pendiente` la manda a la papelera.
 10. Antes de redactar una pregunta, revisa `listar_preguntas_guardadas` (con `proyecto_id` trae las sugeridas de su
     plantilla). Si una pregunta te sirve seguido, `guardar_pregunta`.
 11. Para contexto del cliente (briefs, actas), `ver_documentos_craft`: son extractos de solo lectura con su enlace.
