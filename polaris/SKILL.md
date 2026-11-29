@@ -1,16 +1,16 @@
 ---
 name: polaris
-description: Trabaja en Polaris (polaris.isnom.dev) por su MCP — pendientes, preguntas al cliente, archivos y entregas de un estudio. Úsala cuando el usuario pida revisar o mover pendientes de Polaris, preguntarle algo a un cliente, subir una entrega o un archivo, ver qué respondió un cliente, o cuando lleguen avisos de Polaris (pregunta.respondida, archivo.subido, entrega.cambios).
+description: Trabaja en Polaris (kima.isnom.dev) por su MCP — pendientes, preguntas al cliente, archivos y entregas de un estudio. Úsala cuando el usuario pida revisar o mover pendientes de Polaris, preguntarle algo a un cliente, subir una entrega o un archivo, ver qué respondió un cliente, o cuando lleguen avisos de Polaris (pregunta.respondida, archivo.subido, entrega.cambios).
 ---
 
 # Polaris por MCP
 
 Polaris organiza los pendientes de un estudio, su equipo y las entregas a clientes. Tienes un servidor MCP
-(`https://polaris.isnom.dev/mcp`) con herramientas en español. Si no aparecen herramientas de Polaris, pide al
+(`https://kima.isnom.dev/mcp`) con herramientas en español. Si no aparecen herramientas de Polaris, pide al
 usuario una llave en **Polaris → avatar → Agentes de IA** y conéctalo:
 
 ```bash
-claude mcp add --transport http polaris https://polaris.isnom.dev/mcp --header "Authorization: Bearer <llave>"
+claude mcp add --transport http polaris https://kima.isnom.dev/mcp --header "Authorization: Bearer <llave>"
 ```
 
 Pídele al usuario la clave API (empieza con `pol_agente_`) y úsala solo para configurar la conexión: no la
