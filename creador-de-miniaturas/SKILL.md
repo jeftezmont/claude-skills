@@ -1,13 +1,39 @@
 ---
 name: creador-de-miniaturas
-description: Crea miniaturas con el diseño de cvltmag (tarjetas OG de «in the loop») — imágenes para compartir (og:image 1200×630), portadas cuadradas o de historia y miniaturas de archivos — como SVG dinámico en un Worker o PNG/JPG con Chrome sin ventana; también reduce fotos a WebP en el navegador antes de subirlas. Úsala cuando el usuario pida miniaturas, thumbnails, imagen OG o de vista previa, portadas para redes, o «miniaturas como las de cvltmag».
+description: Crea miniaturas e imágenes para compartir (og:image 1200×630, portadas cuadradas o de historia, miniaturas de archivos) tomando como referencia el diseño del sitio del proyecto — sus colores, fuentes, logo y componentes —, como SVG dinámico en un Worker o PNG/JPG con Chrome sin ventana; también reduce fotos a WebP en el navegador antes de subirlas. El diseño de cvltmag solo se usa en cvltmag o cuando se pide explícitamente. Úsala cuando el usuario pida miniaturas, thumbnails, imagen OG o de vista previa, o portadas para redes.
 ---
 
-# Creador de miniaturas (diseño cvltmag)
+# Creador de miniaturas
+
+## Primero: el diseño del sitio es la referencia
+
+Cada miniatura debe verse como **el sitio del proyecto**, no como otra marca. Antes de diseñar:
+
+1. Abre el sitio (o su portada y su CSS) y toma de ahí: fondo, colores de acento, fuentes, logo,
+   radios, sombras y los componentes que lo hacen reconocible (tarjetas, carpetas, chips, etc.).
+2. Escribe la miniatura como una página HTML con esos mismos estilos (por ejemplo `scripts/og-<proyecto>.html`)
+   y genera el PNG con Chrome sin ventana. Si hay varias páginas para compartir (portada, ayuda, demo…),
+   haz variantes del mismo HTML (con `#hash`) para que todas sean de la misma familia.
+3. Usa el nombre y los textos actuales del producto. Revisa que no quede un nombre anterior (logo, título, pie).
+4. Nada de elementos ajenos al sitio: ni la matriz de puntos, ni el estilo teenage engineering, ni la composición
+   de cvltmag, salvo que el proyecto sea cvltmag o el usuario lo pida.
+
+Ejemplo: Kimá (kima.isnom.dev) usa fondo claro `#F5F5F7`, SF Pro Display, punto azul `#0066CC`, etiqueta mono y
+carpetas de pila con hojas; su fuente es `scripts/og-kima.html` en el repo de Kimá.
+
+### Al reemplazar una imagen para compartir
+
+- **Ponle un nombre nuevo** (`og-kima.png`, `og-ayuda.png`…) y actualiza `og:image` y `twitter:image`.
+  iMessage, WhatsApp, Slack y las redes guardan la vista previa por URL: si el archivo conserva el nombre,
+  siguen mostrando la vieja aunque el servidor ya sirva la nueva.
+- Agrega `og:image:width` y `og:image:height` (1200 y 630) y revisa que cada página que se comparte tenga la suya.
+- Después de desplegar, comprueba con `curl` que cada página apunta a su imagen y que la imagen responde 200.
+
+## Composición cvltmag (solo para cvltmag o si la piden)
 
 La referencia es `Documents/cvltmag/public/newsletter/og.png` (fuente: `scripts/og-imagen.html`)
-y la portada `cvltmag-home/site/assets/og-cvltmag.jpg`. Esta skill reproduce esa composición con
-parámetros, para usarla en cualquier proyecto.
+y la portada `cvltmag-home/site/assets/og-cvltmag.jpg`. Las plantillas de abajo reproducen esa composición con
+parámetros.
 
 | Archivo | Qué hace |
 |---|---|
@@ -15,7 +41,7 @@ parámetros, para usarla en cualquier proyecto.
 | `scripts/render.mjs` | SVG → PNG/JPG con Chrome sin ventana. Acepta un JSON o un lote |
 | `templates/miniatura-imagen.js` | En el navegador: foto → WebP reducido y recortado, para subirlo junto al original |
 
-## La composición (no la cambies sin motivo)
+### La composición de cvltmag
 
 - Fondo `#0F0E12`, borde superior de 10 px en el color de acento (olivo `#7A8B3A` en cvltmag).
 - Etiqueta mono en mayúsculas con tracking .18em, gris `#8F8F96`, precedida de un punto de acento claro.
@@ -53,11 +79,13 @@ Necesita Node ≥ 23 y Chrome (o `CHROME=/ruta`). Revisa siempre el PNG con la h
 manda el Blob junto al original; el servidor guarda ambos (p. ej. en R2 `…/original` y `…/miniatura.webp`).
 Si devuelve `null` (HEIC fuera de Safari, archivo no imagen), usa la miniatura SVG.
 
-## Adaptar a otra marca
+## Adaptar las plantillas a otra marca
+
+Si usas las plantillas en otro proyecto, cambia todo lo que no sea del sitio: colores, fuentes, fondo y pie.
 
 Pasa `tema` con solo lo que cambia: `acento`, `acentoClaro`, `chipFondo`, `chipTexto` y las fuentes.
 cvltmag usa Inter + Geist Mono; un proyecto con estilo Apple usa `"SF Pro Display"` y `"SF Mono"` (del sistema,
-nunca descargadas). Mantén el fondo oscuro y la estructura: es lo que hace reconocible la familia.
+nunca descargadas). No conserves el fondo oscuro ni la matriz de puntos si el sitio no los usa: la familia la define el sitio, no cvltmag.
 
 ## Reglas
 
