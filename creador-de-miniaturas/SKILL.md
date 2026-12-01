@@ -29,6 +29,54 @@ carpetas de pila con hojas; su fuente es `scripts/og-kima.html` en el repo de Ki
 - Agrega `og:image:width` y `og:image:height` (1200 y 630) y revisa que cada página que se comparte tenga la suya.
 - Después de desplegar, comprueba con `curl` que cada página apunta a su imagen y que la imagen responde 200.
 
+## Miniaturas animadas (og:video)
+
+Para que Mensajes (iPhone y Mac) reproduzca un loop dentro de la burbuja, en vez de una imagen fija. Viene de
+`TheElectroclassics/angelesq-2027` (galerías, www, invitación y recaps), donde ya funciona en producción.
+
+| Archivo | Qué hace |
+|---|---|
+| `templates/loop.swift` | Dibuja el loop: MP4 H.264 de 1200 × 630 a 60 fps, sin audio, y su imagen fija (Core Graphics + AVFoundation, solo macOS) |
+| `scripts/loop.mjs` | `makeLoop(spec, carpeta, nombre)`: compila `loop.swift` la primera vez, guarda en caché por contenido y publica con hash en el nombre |
+| `templates/og-rangos.js` | Sirve `/og/*` con rangos (HTTP 206). Sin eso, Mensajes descarta el video y deja solo la imagen |
+
+**Qué anima** (en `spec`):
+- `slides`: con varias fotos, cada una se desliza despacio y se funde con la siguiente (`hold` 2 s, `fade` 0.6 s); con una, se acerca y se aleja.
+- `title` y `subtitle` encima, sobre un degradado; con `typewriter: true`, el título se escribe, se queda y se borra.
+- `posterSource`: la imagen fija para `og:image` (por ejemplo, la miniatura estática del sitio); si falta, el primer cuadro.
+- `fonts`: `{ "titulo", "sub", "mono" }` con los nombres PostScript de las fuentes **del sitio** (por omisión Geist).
+  Como en las fijas, el loop debe verse como el sitio: sus fotos o capturas, su tipografía y su texto.
+- El último cuadro empata con el primero: no hay corte visible.
+
+```bash
+node ~/.claude/skills/creador-de-miniaturas/scripts/loop.mjs spec.json build/og portada
+# → build/og/portada-1a2b3c4d.mp4 y portada-1a2b3c4d.jpg
+```
+
+**En el HTML** (URLs absolutas):
+
+```html
+<meta property="og:image" content="https://sitio/og/portada-1a2b3c4d.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:video" content="https://sitio/og/portada-1a2b3c4d.mp4">
+<meta property="og:video:secure_url" content="https://sitio/og/portada-1a2b3c4d.mp4">
+<meta property="og:video:type" content="video/mp4">
+<meta property="og:video:width" content="1200"><meta property="og:video:height" content="630">
+```
+
+**Servirlo con rangos.** El reproductor de Apple pide primero `bytes=0-1`; si no recibe 206, ignora el video.
+Cloudflare Pages no atiende rangos en archivos estáticos: copia `templates/og-rangos.js` como
+`functions/og/[[path]].js` y publica desde la raíz del repo. En un Worker, llama a `onRequest` para `/og/*`.
+Comprueba siempre después de desplegar:
+
+```bash
+curl -s -o /dev/null -D - -r 0-1 https://sitio/og/portada-1a2b3c4d.mp4   # debe decir 206
+```
+
+- El hash del nombre cambia con el contenido: nunca hay que pelear con la caché de Mensajes.
+- La caché local queda en `.cache/loops/` del proyecto (fuera de Git) y el binario en `~/.cache/creador-de-miniaturas/`.
+- Fotos individuales o páginas sin movimiento: basta la imagen fija.
+
 ## Composición cvltmag (solo para cvltmag o si la piden)
 
 La referencia es `Documents/cvltmag/public/newsletter/og.png` (fuente: `scripts/og-imagen.html`)
