@@ -12,9 +12,13 @@ Xcode y `xcrun altool` solo **suben**; no asignan grupos ni mandan a revisión. 
 
 - **Los builds los aprueba el usuario.** No subas ni mandes a revisión sin un «sí» suyo para ese build en esta conversación.
 - **Solo revisión beta de TestFlight.** Nunca crees versiones de App Store ni `appStoreVersionSubmissions`.
-- **Credenciales solo del entorno**: `ASC_KEY_ID`, `ASC_ISSUER_ID` y la clave en `~/.appstoreconnect/private_keys/AuthKey_<ASC_KEY_ID>.p8`.
-  No escribas los IDs ni la clave en un repo, no los imprimas y no los pongas en mensajes. Si no están en el entorno, pídeselos al usuario
-  o búscalos donde él ya los dejó (sin mostrarlos) y cárgalos en un archivo temporal de la sesión.
+- **Credenciales**: la clave `.p8` está en `~/.appstoreconnect/private_keys/AuthKey_<ASC_KEY_ID>.p8` y los dos IDs en
+  `~/.appstoreconnect/env` (`export ASC_KEY_ID=…` y `export ASC_ISSUER_ID=…`, permisos 600). El script lee ese archivo solo si las
+  variables no están en el entorno; `testflight.sh` necesita las variables: `source ~/.appstoreconnect/env` antes de correrlo.
+  Es una **clave de equipo**: sirve para todas las apps de la cuenta (Kimá, KERNEL, Maná…); sin el Issuer ID Apple responde 401.
+  No escribas los IDs ni la clave en un repo, no los imprimas y no los pongas en mensajes.
+  Si falta `~/.appstoreconnect/env`, pídele al usuario que lo cree él (el Issuer ID está en App Store Connect › Usuarios y acceso ›
+  Integraciones › API de App Store Connect, arriba de la lista de claves); no lo escribas tú en su `~/.zshrc`.
 - La clave necesita rol **App Manager** o **Admin**.
 
 ## Pasos
@@ -41,6 +45,7 @@ Notas en el idioma del proyecto, una o dos frases de lo que cambió para quien p
 | No se puede asignar o mandar a revisión | El build sigue en `PROCESSING`: espera (el script ya lo hace). |
 | Build en «Missing Compliance» | Falta `ITSAppUsesNonExemptEncryption` en el Info.plist (`NO` si solo usa HTTPS); para el build atascado, responde la pregunta de cifrado en App Store Connect. |
 | `INVALID` | Apple mandó un correo con el motivo (íconos, permisos, firma). Corrige y sube otro número. |
-| 401 / 403 | Credenciales mal cargadas o la clave no tiene rol suficiente. |
+| 401 | Falta o está mal el Issuer ID (o el Key ID): revisa `~/.appstoreconnect/env`. |
+| 403 | La clave no tiene rol suficiente (App Manager o Admin). |
 | La revisión beta pide datos | Falta «Información de prueba» (contacto y cuenta demo) en TestFlight → la primera vez se llena en App Store Connect. |
-| Otra instancia «no puede» | Normalmente no tiene la `.p8` o las variables (otra carpeta, nube o sandbox), o usa `altool`, que no asigna. |
+| Otra instancia «no puede» | No encuentra `~/.appstoreconnect/env` o la `.p8` (nube, otra computadora o sandbox), o usa `altool`, que no asigna. |

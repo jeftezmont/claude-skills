@@ -13,8 +13,9 @@
 //   --sin-revision  asigna al grupo pero no lo manda a revisión (grupos internos no la necesitan)
 //   --revisar   solo muestra en qué estado está, sin cambiar nada
 //
-// Credenciales solo del entorno (nunca se escriben en un repo ni se imprimen):
-//   ASC_KEY_ID, ASC_ISSUER_ID y la clave en ~/.appstoreconnect/private_keys/AuthKey_<ASC_KEY_ID>.p8 (o ASC_KEY_PATH).
+// Credenciales (nunca se escriben en un repo ni se imprimen): ASC_KEY_ID y ASC_ISSUER_ID del entorno o de
+// ~/.appstoreconnect/env, y la clave en ~/.appstoreconnect/private_keys/AuthKey_<ASC_KEY_ID>.p8 (o ASC_KEY_PATH).
+// Es una clave de equipo: sirve para todas las apps de la cuenta.
 // La clave necesita rol App Manager o Admin.
 import { createPrivateKey, createSign } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -26,8 +27,15 @@ const bundle = arg("bundle"), build = arg("build"), grupoNombre = arg("grupo", "
 const plataformas = Number(arg("plataformas", "2")), soloRevisar = flag("revisar"), sinRevision = flag("sin-revision");
 if (!bundle || !build) { console.error("Uso: node revision-testflight.mjs --bundle <bundle id> --build <número> [--grupo AMIGOS] [--notas \"…\"]"); process.exit(2); }
 
+// Si no vienen en el entorno, se leen de ~/.appstoreconnect/env (líneas «export ASC_KEY_ID=…»), junto a la clave.
+try {
+  for (const l of readFileSync(`${homedir()}/.appstoreconnect/env`, "utf8").split("\n")) {
+    const m = l.match(/^\s*(?:export\s+)?(ASC_KEY_ID|ASC_ISSUER_ID|ASC_KEY_PATH)=["']?([^"'\s]+)["']?/);
+    if (m && !process.env[m[1]]) process.env[m[1]] = m[2];
+  }
+} catch {}
 const kid = process.env.ASC_KEY_ID, iss = process.env.ASC_ISSUER_ID;
-if (!kid || !iss) { console.error("Faltan ASC_KEY_ID y ASC_ISSUER_ID en el entorno."); process.exit(2); }
+if (!kid || !iss) { console.error("Faltan ASC_KEY_ID y ASC_ISSUER_ID: ponlos en el entorno o en ~/.appstoreconnect/env. El Issuer ID está en App Store Connect › Usuarios y acceso › Integraciones › API de App Store Connect."); process.exit(2); }
 const llave = createPrivateKey(readFileSync(process.env.ASC_KEY_PATH || `${homedir()}/.appstoreconnect/private_keys/AuthKey_${kid}.p8`));
 
 function token() {
