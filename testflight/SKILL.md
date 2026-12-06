@@ -19,6 +19,9 @@ Xcode y `xcrun altool` solo **suben**; no asignan grupos ni mandan a revisión. 
   No escribas los IDs ni la clave en un repo, no los imprimas y no los pongas en mensajes.
   Si falta `~/.appstoreconnect/env`, pídele al usuario que lo cree él (el Issuer ID está en App Store Connect › Usuarios y acceso ›
   Integraciones › API de App Store Connect, arriba de la lista de claves); no lo escribas tú en su `~/.zshrc`.
+- **No confundas los dos IDs**: el **Key ID** son 10 caracteres y va en el nombre del archivo (`AuthKey_<Key ID>.p8`); el **Issuer ID**
+  es un UUID largo con guiones (`xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`) y es de la cuenta. Si el usuario pega uno creyendo que es el otro, acláralo.
+- Para comprobar que todo está bien sin cambiar nada: `--revisar` en una terminal nueva (`zsh -ic '…'`) debe mostrar la app, el grupo y el estado.
 - La clave necesita rol **App Manager** o **Admin**.
 
 ## Pasos
@@ -45,7 +48,7 @@ Notas en el idioma del proyecto, una o dos frases de lo que cambió para quien p
 | No se puede asignar o mandar a revisión | El build sigue en `PROCESSING`: espera (el script ya lo hace). |
 | Build en «Missing Compliance» | Falta `ITSAppUsesNonExemptEncryption` en el Info.plist (`NO` si solo usa HTTPS); para el build atascado, responde la pregunta de cifrado en App Store Connect. |
 | `INVALID` | Apple mandó un correo con el motivo (íconos, permisos, firma). Corrige y sube otro número. |
-| 401 | Falta o está mal el Issuer ID (o el Key ID): revisa `~/.appstoreconnect/env`. |
+| 401 | Falta o está mal el Issuer ID (o el Key ID): revisa `~/.appstoreconnect/env` sin mostrarlo (p. ej. que el Issuer ID mida 36 caracteres y no quede un texto de ejemplo). |
 | 403 | La clave no tiene rol suficiente (App Manager o Admin). |
 | La revisión beta pide datos | Falta «Información de prueba» (contacto y cuenta demo) en TestFlight → la primera vez se llena en App Store Connect. |
 | Otra instancia «no puede» | No encuentra `~/.appstoreconnect/env` o la `.p8` (nube, otra computadora o sandbox), o usa `altool`, que no asigna. |
