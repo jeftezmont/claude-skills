@@ -54,7 +54,10 @@ async function asc(metodo, ruta, datos) {
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // App y grupo por nombre: así no hay ids escritos en ningún lado.
-const app = (await asc("GET", `/v1/apps?filter[bundleId]=${encodeURIComponent(bundle)}&fields[apps]=name`)).j?.data?.[0];
+const ra = await asc("GET", `/v1/apps?filter[bundleId]=${encodeURIComponent(bundle)}&fields[apps]=name`);
+if (ra.st === 401) { console.error("Apple respondió 401: el Issuer ID o el Key ID no son correctos. Revisa ~/.appstoreconnect/env (el Issuer ID está en App Store Connect › Usuarios y acceso › Integraciones › API de App Store Connect)."); process.exit(1); }
+if (ra.st === 403) { console.error("Apple respondió 403: la clave no tiene permiso (necesita rol App Manager o Admin)."); process.exit(1); }
+const app = ra.j?.data?.[0];
 if (!app) { console.error(`No encuentro la app ${bundle} (¿la clave tiene acceso?).`); process.exit(1); }
 const grupos = (await asc("GET", `/v1/apps/${app.id}/betaGroups?limit=200&fields[betaGroups]=name,isInternalGroup`)).j?.data ?? [];
 const grupo = grupos.find((g) => g.attributes.name.toLowerCase() === grupoNombre.toLowerCase());
