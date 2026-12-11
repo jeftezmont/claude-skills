@@ -39,6 +39,10 @@ Para que Mensajes (iPhone y Mac) reproduzca un loop dentro de la burbuja, en vez
 | `templates/loop.swift` | Dibuja el loop: MP4 H.264 de 1200 × 630 a 60 fps, sin audio, y su imagen fija (Core Graphics + AVFoundation, solo macOS) |
 | `scripts/loop.mjs` | `makeLoop(spec, carpeta, nombre)`: compila `loop.swift` la primera vez, guarda en caché por contenido y publica con hash en el nombre |
 | `templates/og-rangos.js` | Sirve `/og/*` con rangos (HTTP 206). Sin eso, Mensajes descarta el video y deja solo la imagen |
+| `scripts/cuadros.mjs` | Otra forma de hacer el loop: una página HTML con el diseño del sitio, fotografiada cuadro por cuadro con Chrome y unida con ffmpeg |
+| `templates/og-cuadros.html` | Esqueleto de esa página: dibuja un cuadro según `#t=segundos`, con las reglas para que el loop cierre |
+| `templates/worker-cf/` | Worker para un sitio estático con el CLI `cf`: assets tal cual y solo `/og/*` con rangos |
+| `scripts/comprobar-og.sh` | Comprueba en vivo cada página: `og:image` da 200 y `og:video` da 206 |
 
 **Qué anima** (en `spec`):
 - `slides`: con varias fotos, cada una se desliza despacio y se funde con la siguiente (`hold` 2 s, `fade` 0.6 s); con una, se acerca y se aleja.
@@ -64,14 +68,58 @@ node ~/.claude/skills/creador-de-miniaturas/scripts/loop.mjs spec.json build/og 
 <meta property="og:video:width" content="1200"><meta property="og:video:height" content="630">
 ```
 
+### Loop desde una página HTML (`cuadros.mjs`)
+
+Cuando la miniatura es diseño y texto (una terminal, tarjetas con números, un título que se escribe) y no fotos,
+es más fiel hacerla con el HTML y el CSS del sitio que con `loop.swift`. Viene de `jeftezmont/sesiones`
+(dash.jeftezmont.me), donde hay dos: la principal (terminal con DASH neón) y /gui (hero cian con píxeles y vidrio).
+
+1. Copia `templates/og-cuadros.html` a `scripts/og-<nombre>.html` y ponle el diseño del sitio. La página dibuja
+   **un cuadro** según `#t=segundos`: todo depende solo de `t` (nada de `Date.now()`, `Math.random()` ni animaciones
+   CSS), el azar va con semilla, lo periódico usa ciclos enteros por loop y lo que aparece vuelve a su estado inicial
+   antes del final. Así el último cuadro empata con el primero.
+2. Los datos (números, nombres) van en un JSON que el script inyecta como `window.OG`.
+3. Un `og.config.json` en el proyecto con `salida`, `datos` y la lista de `miniaturas` (nombre, plantilla, página,
+   segundo de la imagen fija). En las etiquetas de cada página pon la primera vez `/og/<nombre>-00000000`.
+
+```bash
+node ~/.claude/skills/creador-de-miniaturas/scripts/cuadros.mjs og.config.json
+# → public/og/<nombre>-<hash>.png y .mp4 para cada miniatura, y public/og/actual.json
+```
+
+- 8 s a 15 cuadros por segundo son 120 capturas por miniatura: cerca de un minuto con 6 Chrome a la vez.
+- Reemplaza `/og/<nombre>-<hash>` en cada página y borra las versiones anteriores.
+- `--si-cambian-los-datos` no hace nada si los datos son los mismos de la última vez: así un bot puede correrlo
+  cuando quiera y solo regenera cuando hay algo nuevo (en sesiones, al agregar o quitar proyectos).
+- Revisa dos o tres cuadros con Read (`#t=` al principio, a la mitad y cerca del final) antes de publicar.
+
 **Servirlo con rangos.** El reproductor de Apple pide primero `bytes=0-1`; si no recibe 206, ignora el video.
-Cloudflare Pages no atiende rangos en archivos estáticos: copia `templates/og-rangos.js` como
-`functions/og/[[path]].js` y publica desde la raíz del repo. En un Worker, llama a `onRequest` para `/og/*`.
+Ni Cloudflare Pages ni los assets estáticos de un Worker responden 206 (comprobado: dan 200 con el archivo completo).
+
+- **Pages:** copia `templates/og-rangos.js` como `functions/og/[[path]].js` y publica desde la raíz del repo.
+- **Worker con el CLI `cf`:** copia `templates/worker-cf/` (`cloudflare.config.ts`, `vite.config.js`, `index.js` como
+  `src/index.js`) y `og-rangos.js` como `src/og-rangos.js`, e instala `cf`, `@cloudflare/vite-plugin@rc` y `vite`.
+  El binding va en `env: { ASSETS: bindings.assets() }` y `assets.runWorkerFirst: ["/og/*"]` deja lo demás estático.
+  Desde ese momento se publica con `cf deploy` **sin** directorio (`cf deploy ./public` falla con un Worker):
+  cámbialo también en el README, los scripts y las instrucciones de los agentes.
+
 Comprueba siempre después de desplegar:
 
 ```bash
-curl -s -o /dev/null -D - -r 0-1 https://sitio/og/portada-1a2b3c4d.mp4   # debe decir 206
+bash ~/.claude/skills/creador-de-miniaturas/scripts/comprobar-og.sh https://sitio/ https://sitio/otra/
+# https://sitio/ → imagen 200 · video 206
 ```
+
+El deploy tarda unos segundos en verse; con `--esperar <nombre-del-video>` reintenta hasta un minuto.
+En un script con `set -o pipefail`, no compruebes con `curl … | grep -q`: grep cierra el tubo y curl falla.
+Guarda la página en una variable y búscala ahí.
+
+### Para que un bot las mantenga
+
+Deja en el proyecto un script que haga todo y diga claramente si hay algo que subir (en sesiones,
+`scripts/miniaturas.sh`): sincroniza los datos, corre `cuadros.mjs --si-cambian-los-datos`, y solo si cambió algo
+publica, comprueba con `comprobar-og.sh` e imprime los archivos para el commit. En `AGENTS.md` explica cuándo
+correrlo, qué subir, que no renombre archivos (el hash es lo que renueva la vista previa) y que no edite el diseño.
 
 - El hash del nombre cambia con el contenido: nunca hay que pelear con la caché de Mensajes.
 - La caché local queda en `.cache/loops/` del proyecto (fuera de Git) y el binario en `~/.cache/creador-de-miniaturas/`.
